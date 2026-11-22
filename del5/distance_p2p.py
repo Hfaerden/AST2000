@@ -19,7 +19,7 @@ print(system.radii[1])
 print( ((0.001)/(system.rotational_periods[0]/const.day)) )#/(60*60) )
 print(system.rotational_periods[0])
 
-print(f'esc_vel: {np.sqrt((2*const.*system.masses[1]*system.star_mass/(system.radii[1]*1000))}')
+print(f'esc_vel: {np.sqrt((2*const.G*system.masses[1]*const.m_sun)/(system.radii[1]*1000))*const.yr/const.AU}')
 
 '''
 t = 0.18

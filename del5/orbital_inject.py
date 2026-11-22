@@ -3,8 +3,7 @@ import numpy as np
 from ast2000tools.space_mission import SpaceMission as SM
 from ast2000tools.solar_system import SolarSystem as SS
 import ast2000tools.utils as utils
-from numpy._core.multiarray import interp
-from numpy.linalg import qr
+from delta_v_calc import deltav_boost_fuel
 
 seed = utils.get_seed('natanies')
 
@@ -28,6 +27,16 @@ def interpolation(time):
     interpolatedpositions = (p1 + (p2-p1)/(t2-t1) * (time-t1)) #Regner ut lineær interpolerte posisjoner
     return(interpolatedpositions) #Returnerer posisjonene
 
+def findtargetplanetspeed(time):
+    upper = np.searchsorted(times, time) #Finner nærmeste indeks til input tiden, rundet opp, som en upper bound
+    lower = upper - 1 #Tar forrige indeks som lower bound 
+    t2, t1 = times[upper], times[lower] #Finner tidene ved indeksene til bounds 
+    p1 = positions[:,:,lower] #Henter posisjonene ved tidene til bounds 
+    p2 = positions[:,:,upper] 
+    interpolatedvelocity = (p2-p1)/(t2-t1) #Regner ut lineær interpolerte hastighet
+    targetplanetinterpolatedvelocity = np.array([interpolatedvelocity[0][1], interpolatedvelocity[1][1]])
+    return(targetplanetinterpolatedvelocity) #Returnerer posisjonene
+
 def webemovin(starttime, startpos, startv, timestepsN, dt, boosttime, boosts):
     #Definerer arrays for å lagre variabler
     x = np.zeros((timestepsN+1, 2))
@@ -50,11 +59,8 @@ def webemovin(starttime, startpos, startv, timestepsN, dt, boosttime, boosts):
     #definerer tidsarray
     t = np.zeros(timestepsN+1)
     t[0] = starttime
-    
-    #definerer telleren for antallboosts
-    n_adjust = 0
 
-    for i in range(timestepsN):
+    for i in range(timesteps):
         #Henter posisjonene ved tiden
         positions = interpolation(t[i])
         #Regner ut r vektoren fra oss til hver planet 
@@ -67,31 +73,38 @@ def webemovin(starttime, startpos, startv, timestepsN, dt, boosttime, boosts):
         asun = [(-x[i][0]/rsun) * (2*np.pi)**2 * starmass / (rsun**2), (-x[i][1]/rsun) * (2*np.pi)**2 * starmass / (rsun**2)]
         #Regner ut total aksellerasjon
         totalac = np.array([np.sum(acomponents[0]), np.sum(acomponents[1])]) + asun
-        
-        if i == int(boosttime*dt) and boosts != []:
-            vadjust = boosts[n_adjust]
-            n_adjust += 1
+        #orbitalinjection:
+        if i == timesteps -1 and boosts != []:
+            vadjust = boosts[0]
+            deltav_boost_fuel(fuel, v[-1], np.linalg.norm(boosts[0]))
         else:
             vadjust = 0
 
         #Oppdaterer verdier etter hverandre
-        a[i+1] = totalac
+        a[i+1] = -totalac
         v[i+1] = (a[i+1] * dt) + v[i] + vadjust
         x[i+1] = (v[i+1] * dt) + x[i]
         t[i+1] = t[i] + dt
     #Returnerer posisjon
     return((t[-1]), x[-1], v[-1])
 
-#Tester funksjon med verdier fra etter launch
+#Tester funksjon med verdier fra etter launch uten noen boosts
 
-xstart = [0.33063535, 0.32470721]
+xstart = [ 0.1710164,  -0.25596345]
+vstart = [8.74526021, 5.90202878]
+tstart = 0.18 
+totaltime = 0.22659160784355312 - tstart 
+manualboosts = []
+manualboosttimes = []
+fuel = 20000-18782 #this is in kilograms
+timesteps = 1000_000
+
+'''
+xstart = [0.1709132, -0.25603277]
 vstart = [8.77556, 5.89553]
 tstart = 0.18 
-totaltime = 0.23342575 - tstart
-vstable = 13178.0451
-manualboosts = []
-manualboosttimes = []#[99_999*totaltime]
-timesteps = 100_000
+totaltime = 0.23342575 * 0.9999 - tstart
+'''
 
 #Finding insertion manouver shenanigens
 results =  webemovin(tstart, xstart, vstart, timesteps, totaltime/timesteps, manualboosttimes, manualboosts)
@@ -107,7 +120,8 @@ print(f"Distance required for easier orbital manouver: {np.linalg.norm(results[1
 
 finalv = results[2]
 stablev = np.sqrt(4*np.pi**2*masses[1]/finalposhyp)
-injectionmanouver = unitvec*stablev - finalv
+refv = finalv - findtargetplanetspeed(totaltime + tstart)
+injectionmanouver = unitvec*stablev - refv
 print(f"Required injection manouver: {injectionmanouver}")
 manualboosttimes = [totaltime]
 manualboosts = [injectionmanouver]
@@ -120,5 +134,8 @@ timearray = np.linspace(0, totaltime, 100_001)
 positionarray = results[1]
 print(finalposrel)
 
-
+print(finalposhyp) #Printer radiusen til planeten 
+tangensialv = np.dot(refv, unitvec)
+print(tangensialv)#Printer tangensiel komponent av v 
+print(np.sqrt(np.linalg.norm(refv)**2 - tangensialv**2))
 

@@ -7,6 +7,7 @@ from ast2000tools.solar_system import SolarSystem as SS
 from ast2000tools.shortcuts import SpaceMissionShortcuts
 import ast2000tools.constants as const
 import ast2000tools.utils as utils
+
 import wearemovin as yargh
 
 
@@ -20,9 +21,10 @@ tidligere_beregnet_launch_varighet = 0.22622058993364813
 flight_time =  tidligere_beregnet_launch_varighet - t +0.001
 timesteps = 400000
 dt = flight_time/timesteps
-dtheta = 0   #setter endringen i vinkelen for hver launch
-n_thetaoffsets = 1 #setter antall launch-er vi skal ha
+dtheta = 0.01   #setter endringen i vinkelen for hver launch
+n_thetaoffsets = 30 #setter antall launch-er vi skal ha
 closest_point_str = []
+shortcuts = SpaceMissionShortcuts(mission, [33759, 47759])
 
 
 def getpositions_time(index, time): #Henter posisjonen for planetene fra npz-filen til bruk senere til intrepoleringen
@@ -38,8 +40,6 @@ def getpositions_time(index, time): #Henter posisjonen for planetene fra npz-fil
 
 
 def spaceflight(theta_offset): #kjører launch- og interplanetarisk- simulering for oppskytning ved vinkel theta 
-    
-     
     print(theta)
     
     def launch_r (theta): #samme launch-kode som del4
@@ -55,11 +55,10 @@ def spaceflight(theta_offset): #kjører launch- og interplanetarisk- simulering 
         print(launch_position)  
         mission.set_launch_parameters(F, fuel_cons, fuel, 500, launch_position, t) #setter launch-parameterene med verdier fra del1
         mission.launch_rocket(dt) 
-        shortcuts = SpaceMissionShortcuts(mission, [33759])
         
         launch = shortcuts.get_launch_results()
         mission.verify_launch_result(launch[2]) #kjører ast2000tools sin launch-kode
-        print(launch[2], launch[3])
+        print(launch[0], launch[2], launch[3])
         
         return launch
     
@@ -93,13 +92,36 @@ def spaceflight(theta_offset): #kjører launch- og interplanetarisk- simulering 
     return min_distance, closest_point_time, trajectory, planet_positions_start, planet_positions_end
 
 
+
+def interpolate_speed(time):
+    print(time)
+    upper = np.searchsorted(time_r, time) #Finner nærmeste indeks til input tiden, rundet opp, som en upper bound
+    lower = upper - 1 #Tar forrige indeks som lower bound 
+    print(lower)
+    t2, t1 = time_r[upper], time_r[lower] #Finner tidene ved indeksene til bounds 
+    v1 = velocity_r[lower] #Henter hastighetene ved tidene til bounds 
+    v2 = velocity_r[upper] 
+    interpolatedvelocity = (v1 + (v2-v1)/(t2-t1) * (time-t1)) #Regner ut lineær interpolerte hastigheter
+    return(interpolatedvelocity) #Returnerer hastighetene
+
+
+
+
+with np.load("velocitystuff.npz") as f:
+    time_r = f["times"]
+    positions_r = f["positions"]
+    velocity_r = f["velocity"]
+
+
+
+
 #kjører interpoleringskoden for å finne nøyaktig startpunkt
 pos = yargh.interpolation(t)
 p1 = np.array([ pos[0][0], pos[1][0] ])
 p2 = np.array([ pos[0][1], pos[1][1] ])
     
 #setter thetaverdiene for oppskytning
-base_theta_offset = 0.645
+base_theta_offset = 0.1
 theta = np.arctan((p2[1]-p1[1])/(p2[0]-p1[0])) + base_theta_offset
 
 
@@ -113,6 +135,34 @@ for i in range(n_thetaoffsets):
     flights.append(current_flight)
     closest_point.append(current_flight[0])
 
+
+'''orient = shortcuts.get_orientation_data()
+mission.verify_manual_orientation(orient[0], orient[1], orient[2])
+travel = mission.begin_interplanetary_travel()
+travel.orient()
+
+
+pos_array = []
+distance = []
+planet_array = []
+timesteps = 10000
+dt = (0.226220783-t)/timesteps
+totaltime = 0.226220783-t
+#print(dt)
+#print(t)
+
+for i in range(timesteps): #kanskje lag en progresiv dt funksjon
+    pos = travel.orient()
+    delta_v = interpolate_speed(t+dt*i)-pos[2]
+    travel.boost(delta_v) 
+    travel.coast(dt)
+    
+    planet_positions = yargh.interpolation(t+i*dt)
+    planet_array.append([planet_positions[0][1], planet_positions[1][1] ])
+    planet_2 = np.array([planet_positions[0][1], planet_positions[1][1] ])
+    pos_array.append(pos[1])
+    distance.append(np.linalg.norm(pos[1]-planet_2))
+    print('distance :', distance[i])'''
 
 #Henter ut den thetaen som gir oss nærmest våre kriterier som er Radius+500 kilometer
 closest_point = np.array(closest_point)
@@ -129,12 +179,14 @@ print(f'closest point list {closest_point}')
 print(f'speed at closest approach: {trajectory[2][int( (close_time-t)/dt)] }')
 print(f'point min {trajectory[1][int( (close_time-t)/dt)]}')
 
+pos_array = np.array(pos_array)
 
 plt.plot(trajectory[1][:, 0], trajectory[1][:, 1])
 plt.plot(planet_positions_start[0][0], planet_positions_start[1][0], 'ro')
 plt.plot(planet_positions_start[0][1], planet_positions_start[1][1], 'ro')
 plt.plot(planet_positions_end[0][0], planet_positions_end[1][0], 'o', color = 'blue')
 plt.plot(planet_positions_end[0][1], planet_positions_end[1][1], 'o', color = 'blue')
+plt.plot(pos_array[:, 0], pos_array[:, 1])
 plt.plot(0, 0, 'o', color='black' )
 plt.legend(['rakett-bane','posisjon før' ,'','posisjon_etter'])
 plt.axis('square')

@@ -70,7 +70,7 @@ def webemovin(starttime, startpos, startv, timestepsN, dt):
         totalac = np.array([np.sum(acomponents[0]), np.sum(acomponents[1])]) + asun
 
         #Oppdaterer verdier etter hverandre
-        a[i+1] = totalac
+        a[i+1] = -totalac
         v[i+1] = (a[i+1] * dt) + v[i]
         x[i+1] = (v[i+1] * dt) + x[i]
         t[i+1] = t[i] + dt
