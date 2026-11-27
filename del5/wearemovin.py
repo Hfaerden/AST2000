@@ -76,4 +76,5 @@ xstart = [-0.2438, 0.1800]
 vstart = [-6.99, -7.39],
 results = (webemovin(0.18, [-0.2438, 0.1800], [-6.99, -7.39], 100_000, 1/(100_000)))
 
+#Skriver ut resultatene
 print(results)
