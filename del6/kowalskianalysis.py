@@ -9,7 +9,7 @@ k_B = const.k_B
 
 values = np.array([632, 690, 760, 720, 820, 940, 1400, 1600, 1660, 2200, 2340, 2870])
 masses = np.array([5.31 * 10**(-26)] * 3 + [2.99*10**(-15)] * 3 + [7.31*10**(-26)] * 2 + [2.66*10 **(-26)] * 2 + [4.651 * 10**(-26)] + [7.31*10**(-26)])
-temperatures = np.linspace(150, 450, 300)
+temperatures = np.linspace(50, 600, 450)
 maxshift = values * ourmaxrelv/c
 print(masses)
 data = np.loadtxt("data.txt")
