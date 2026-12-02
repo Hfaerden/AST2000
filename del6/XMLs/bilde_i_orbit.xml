@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SerializedWorld xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+ xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+<sun_col_r>1.000</sun_col_r>
+<sun_col_g>0.855</sun_col_g>
+<sun_col_b>0.739</sun_col_b>
+<sun_intensity>0.100</sun_intensity>
+<screenshot_width>900</screenshot_width>
+<screenshot_height>900</screenshot_height>
+<global_radius_scale>0.985</global_radius_scale>
+<resolution>064</resolution>
+<uuid>5acbd644-37c7-11e6-ac61-9e71128cae77</uuid> 
+<skybox>000</skybox>
+<Objects>
+  <SerializedMCAstObject>
+    <category>star</category>
+    <pos_x>0</pos_x>
+    <pos_z>0</pos_z>
+    <pos_y>0</pos_y>
+    <rot_y>0</rot_y>
+    <radius>496028.3589913956</radius>
+    <temperature>4526.162103446373</temperature>
+    <seed>96704990</seed>
+    <atmosphereDensity>10</atmosphereDensity>
+    <atmosphereHeight>1.025</atmosphereHeight>
+    <outerRadiusScale>1.0025</outerRadiusScale>
+    <name>The star</name>
+    <Objects>
+      <SerializedMCAstObject>
+        <pos_x>0.2986008558722771</pos_x>
+        <pos_z>0.30248868924894556</pos_z>
+        <pos_y>0</pos_y>
+        <rot_y>-407.62960744914307</rot_y>
+        <radius>6002.186168279079</radius>
+        <temperature>281.97502872934837</temperature>
+        <seed>96704001</seed>
+        <atmosphereDensity>0.27172392572400333</atmosphereDensity>
+        <atmosphereHeight>1.025</atmosphereHeight>
+        <outerRadiusScale>1.0025</outerRadiusScale>
+        <category>planet</category>
+        <name>planet 1</name>
+        <Frames>
+          <Frame>
+            <id>0</id>
+            <pos_x>0.2986008558722771</pos_x>
+            <pos_z>0.30248868924894556</pos_z>
+            <pos_y>0</pos_y>
+            <rot_y>-407.62960744914307</rot_y>
+          </Frame>
+        </Frames>
+        <Objects>
+          <SerializedMCAstObject>
+            <pos_x>-0.0005109352543031109</pos_x>
+            <pos_z>4.9432622070668194e-05</pos_z>
+            <pos_y>-1.645596363120939e-05</pos_y>
+            <rot_y>-210.760995610031</rot_y>
+            <Frames>
+              <Frame>
+                <id>0</id>
+                <pos_x>-0.0005109352543031109</pos_x>
+                <pos_z>4.9432622070668194e-05</pos_z>
+                <pos_y>-1.645596363120939e-05</pos_y>
+                <rot_y>-210.760995610031</rot_y>
+              </Frame>
+            </Frames>
+            <radius>2392.2292330974415</radius>
+            <temperature>281.97502872934837</temperature>
+            <seed>96704011</seed>
+            <parentPlanet>96704001</parentPlanet>
+            <atmosphereDensity>0</atmosphereDensity>
+            <atmosphereHeight>0</atmosphereHeight>
+            <outerRadiusScale>1.0025</outerRadiusScale>
+            <category>moon</category>
+            <name>Moon 1 of Planet 1</name>
+          </SerializedMCAstObject>
+        </Objects>
+      </SerializedMCAstObject>
+    </Objects>
+  </SerializedMCAstObject>
+</Objects>
+<Cameras>
+  <SerializedCamera>
+    <cam_x>0.29864098068247785</cam_x>
+    <cam_z>0.30248868924894556</cam_z>
+    <cam_y>0.0</cam_y>
+    <dir_x>1.0</dir_x>
+    <dir_z>0.0</dir_z>
+    <dir_y>6.123233995736766e-17</dir_y>
+    <up_x>0.0</up_x>
+    <up_z>0.0</up_z>
+    <up_y>1.0</up_y>
+    <fov>70</fov>
+    <time>0.25</time>
+    <frame>0</frame>
+  </SerializedCamera>
+</Cameras>
+</SerializedWorld>
