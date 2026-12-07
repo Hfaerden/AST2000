@@ -13,6 +13,9 @@ defaulttemperatures = np.linspace(150, 450, 301) #Temperaturene vi sjekker for Ã
 data = np.loadtxt("data.txt") #Laster inn data fra filen
 
 plt.plot(data.T[0], data.T[1]) #Plotter dataen fra filen og viser 
+plt.ylabel("Normalisert fluks")
+plt.xlabel("BÃ¸lgelengde (nm)")
+plt.grid()
 plt.show()
 
 sd = np.loadtxt("sigma_noise.txt") #Henter standardavvikene
